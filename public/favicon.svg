@@ -1,0 +1,22 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="zs-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#4338ca" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="3" width="24" height="26" rx="4" fill="url(#zs-grad)" />
+  <!-- zipper track -->
+  <rect x="14.5" y="3" width="3" height="26" fill="#eef2ff" opacity="0.95" />
+  <!-- zipper teeth -->
+  <g fill="#4338ca">
+    <rect x="13" y="6" width="2" height="1.6" rx="0.4" />
+    <rect x="17" y="8" width="2" height="1.6" rx="0.4" />
+    <rect x="13" y="10" width="2" height="1.6" rx="0.4" />
+    <rect x="17" y="12" width="2" height="1.6" rx="0.4" />
+    <rect x="13" y="14" width="2" height="1.6" rx="0.4" />
+  </g>
+  <!-- pull tab -->
+  <rect x="13" y="17.5" width="6" height="7" rx="1.6" fill="#eef2ff" />
+  <rect x="15.2" y="19.4" width="1.6" height="3.4" rx="0.8" fill="#4338ca" />
+</svg>

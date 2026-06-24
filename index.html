@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4f46e5" />
+
+    <title>zipsafe — zip & unzip in your browser, no uploads</title>
+    <meta
+      name="description"
+      content="Create and extract ZIP archives entirely in your browser. Your files are never uploaded to any server. Works offline."
+    />
+
+    <!-- Open Graph / social preview -->
+    <meta property="og:title" content="zipsafe — zip & unzip in your browser" />
+    <meta
+      property="og:description"
+      content="Open and make ZIP files without uploading them anywhere. 100% in-browser, private, offline-capable."
+    />
+    <meta property="og:type" content="website" />
+
+    <!-- Security: CSP — self only, no network egress for data. blob/data for in-browser output. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none';"
+    />
+
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <defs>
+                <linearGradient id="zs-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#4338ca" />
+                </linearGradient>
+              </defs>
+              <rect x="4" y="3" width="24" height="26" rx="4" fill="url(#zs-grad)" />
+              <rect x="14.5" y="3" width="3" height="26" fill="#eef2ff" />
+              <rect x="13" y="17.5" width="6" height="7" rx="1.6" fill="#eef2ff" />
+            </svg>
+            <span class="brand-name">zip<span class="brand-name-accent">safe</span></span>
+          </a>
+          <span class="brand-tag">zip &amp; unzip — nothing uploaded</span>
+        </div>
+        <nav class="topbar-nav">
+          <button type="button" class="nav-link" data-modal="tmpl-how-it-works">how it works</button>
+          <button type="button" class="nav-link" data-modal="tmpl-security">threat model</button>
+          <button type="button" class="nav-link" data-modal="tmpl-about">about</button>
+        </nav>
+      </header>
+
+      <button type="button" class="trust-banner" data-modal="tmpl-security" id="trust-banner">
+        <span class="trust-icon" aria-hidden="true">🔒</span>
+        <span>Runs entirely in your browser. Your files never leave your device.</span>
+      </button>
+
+      <div class="main-grid">
+        <main id="app" class="main-content">
+          <!-- populated by src/main.ts -->
+        </main>
+        <aside id="event-drawer">
+          <!-- populated by src/eventlog.ts -->
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <div class="statusbar-left">
+          <span class="status-pill">
+            <span class="dot-mini idle" id="sb-status-dot"></span>
+            <span class="label" id="sb-status-label">ready</span>
+          </span>
+          <span id="sb-detail" class="sb-detail"></span>
+        </div>
+        <div class="statusbar-right">
+          <span id="sb-throughput"><span class="sb-key">throughput</span> —</span>
+          <span class="attribution">Built by
+            <a href="https://benrichardson.dev/" target="_blank" rel="noopener noreferrer">benrichardson.dev</a>
+          </span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ───────── modal templates ───────── -->
+    <template id="tmpl-how-it-works">
+      <div class="modal-content">
+        <h2 class="modal-title">how it works</h2>
+        <p class="modal-lede">
+          zipsafe does everything inside this browser tab. There is no server that
+          receives your files — open the Network tab and watch: not a single byte
+          of your data is sent anywhere.
+        </p>
+        <ol class="steps">
+          <li>
+            <span class="step-num">01</span>
+            <div>
+              <h3>drop a file</h3>
+              <p>
+                Drop a <code>.zip</code> to open it, or drop any files to bundle them
+                into a new archive. Your browser reads the bytes directly from disk.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <div>
+              <h3>process in a worker</h3>
+              <p>
+                A
+                <span class="glossary-link" data-term="web-worker">Web Worker</span>
+                runs the
+                <span class="glossary-link" data-term="deflate">DEFLATE</span>
+                compression or inflation off the main thread, so the page stays
+                responsive even on large archives. Progress is reported byte by byte.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <div>
+              <h3>review</h3>
+              <p>
+                Extracting? You see the full file tree from the archive's
+                <span class="glossary-link" data-term="central-directory">central directory</span>
+                — names, sizes, and compression ratios — before you save anything.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">04</span>
+            <div>
+              <h3>save locally</h3>
+              <p>
+                Save extracted files straight into a folder you pick with the
+                <span class="glossary-link" data-term="file-system-access">File System Access API</span>,
+                or download them one by one. New archives download as a single
+                <code>.zip</code>. Either way, the data stays on your machine.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </template>
+
+    <template id="tmpl-security">
+      <div class="modal-content">
+        <h2 class="modal-title">threat model</h2>
+        <div class="security-grid">
+          <div class="security-card good">
+            <h3>what's protected</h3>
+            <ul>
+              <li>File contents and filenames — read, compressed/inflated, and written
+                entirely in-browser. No network request carries your data.</li>
+              <li>No analytics, no cookies, no third-party fonts or scripts.</li>
+              <li>Extraction paths are sanitised against
+                <span class="glossary-link" data-term="zip-slip">Zip-Slip</span>
+                traversal, so a malicious archive can't write outside your chosen folder.</li>
+            </ul>
+          </div>
+          <div class="security-card bad">
+            <h3>what isn't</h3>
+            <ul>
+              <li>This is <em>not</em> encryption. A <code>.zip</code> you create is readable
+                by anyone you send it to — use
+                <a href="https://sealbox.benrichardson.dev" target="_blank" rel="noopener noreferrer">sealbox</a>
+                if you need a password.</li>
+              <li>Standard ZIP stores filenames and modification times in cleartext inside
+                the archive — that's the format, not a zipsafe choice.</li>
+              <li>Whatever you do with the output file after saving it is up to you.</li>
+            </ul>
+          </div>
+          <div class="security-card">
+            <h3>trust surface</h3>
+            <ul>
+              <li>The static site bundle served by GitHub Pages (hash-pinned at deploy).</li>
+              <li>The TLS chain between you and GitHub Pages for the first page load.</li>
+              <li>After first load a Service Worker serves everything locally — it works
+                fully offline, with no further network needed.</li>
+              <li>No third-party servers, trackers, or CDNs at runtime.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="tmpl-about">
+      <div class="modal-content">
+        <h2 class="modal-title">about zipsafe</h2>
+        <p class="modal-lede">
+          A small, fast tool that opens and creates ZIP archives without ever uploading
+          your files. Built because the obvious web search — "unzip a file online" —
+          mostly turns up sites that want your private documents on their servers first.
+        </p>
+        <p>
+          zipsafe is open source and runs 100% client-side: vanilla TypeScript, the
+          <code>fflate</code> ZIP engine, and a Web Worker. No backend, no accounts,
+          no telemetry.
+        </p>
+        <p class="about-links">
+          <a href="https://benrichardson.dev/" target="_blank" rel="noopener noreferrer">benrichardson.dev</a>
+          <span class="dot-sep">·</span>
+          <a href="https://github.com/ben-gy/zipsafe" target="_blank" rel="noopener noreferrer">source on GitHub</a>
+        </p>
+      </div>
+    </template>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
