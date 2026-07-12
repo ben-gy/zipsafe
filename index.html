@@ -83,6 +83,7 @@
           <span id="sb-throughput"><span class="sb-key">throughput</span> —</span>
           <span class="attribution">Built by
             <a href="https://benrichardson.dev/" target="_blank" rel="noopener noreferrer">benrichardson.dev</a>
+            · <a href="https://hub.benrichardson.dev" target="_blank" rel="noopener">more tools &amp; sites</a>
           </span>
         </div>
       </footer>
@@ -158,7 +159,9 @@
             <ul>
               <li>File contents and filenames — read, compressed/inflated, and written
                 entirely in-browser. No network request carries your data.</li>
-              <li>No analytics, no cookies, no third-party fonts or scripts.</li>
+              <li>No cookies, no fingerprinting, no third-party fonts. The only analytics is
+                Cloudflare Web Analytics — anonymous, cookie-less page-view counts; no
+                personal data, no cross-site tracking.</li>
               <li>Extraction paths are sanitised against
                 <span class="glossary-link" data-term="zip-slip">Zip-Slip</span>
                 traversal, so a malicious archive can't write outside your chosen folder.</li>
@@ -183,7 +186,9 @@
               <li>The TLS chain between you and GitHub Pages for the first page load.</li>
               <li>After first load a Service Worker serves everything locally — it works
                 fully offline, with no further network needed.</li>
-              <li>No third-party servers, trackers, or CDNs at runtime.</li>
+              <li>No third-party servers, trackers, or CDNs touch your files — the only
+                outbound request is the cookie-less Cloudflare Web Analytics beacon
+                (anonymous page-view counts).</li>
             </ul>
           </div>
         </div>
@@ -201,7 +206,7 @@
         <p>
           zipsafe is open source and runs 100% client-side: vanilla TypeScript, the
           <code>fflate</code> ZIP engine, and a Web Worker. No backend, no accounts,
-          no telemetry.
+          no tracking — the only analytics is a cookie-less Cloudflare page-view count.
         </p>
         <p class="about-links">
           <a href="https://benrichardson.dev/" target="_blank" rel="noopener noreferrer">benrichardson.dev</a>

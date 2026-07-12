@@ -57,7 +57,7 @@ write outside the folder you picked.
 
 **Protected**
 - File contents and filenames — read, compressed/inflated, and written entirely in-browser. No network request carries your data.
-- No analytics, no cookies, no third-party fonts or scripts.
+- No cookies, no fingerprinting, no third-party fonts. The only analytics is Cloudflare Web Analytics — anonymous, cookie-less page-view counts; no personal data, no cross-site tracking.
 - Extraction paths are sanitised against Zip-Slip traversal.
 
 **Not protected**
@@ -68,7 +68,7 @@ write outside the folder you picked.
 - The static site bundle served by GitHub Pages (hash-pinned at deploy).
 - The TLS chain between you and GitHub Pages for the first page load.
 - After first load a Service Worker serves everything locally — no further network needed.
-- No third-party servers, trackers, or CDNs at runtime.
+- No third-party servers, trackers, or CDNs touch your files — the only outbound request is the cookie-less Cloudflare Web Analytics beacon (anonymous page-view counts).
 
 ## stack
 
@@ -77,8 +77,9 @@ write outside the folder you picked.
 - Vitest for unit tests (35 tests: round-trips, Zip-Slip sanitisation, tree building, formatting)
 - GitHub Pages for hosting, deployed via GitHub Actions
 
-No runtime dependencies beyond `fflate`. No analytics, no cookies, no
-third-party fonts, no telemetry.
+No runtime dependencies beyond `fflate`. No cookies, no fingerprinting, no
+third-party fonts. The only analytics is Cloudflare Web Analytics — anonymous,
+cookie-less page-view counts; no personal data, no cross-site tracking.
 
 ## local development
 
