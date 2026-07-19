@@ -4,6 +4,11 @@
  * DOM work to ui.ts and all heavy lifting to the worker via zipclient.ts.
  */
 
+// feedback:begin (managed by hub/scripts/feedback/backfill.mjs)
+import { mountFeedback } from './feedback';
+mountFeedback();
+// feedback:end
+
 import './styles/main.css';
 import { createUI, type UI } from './ui';
 import { emit, mountEventDrawer } from './eventlog';
