@@ -15,6 +15,7 @@ import { supportsDirectoryPicker, supportsSavePicker } from './fsaccess';
 
 export interface UIHandlers {
   onFiles(files: File[]): void;
+  onSample(): void;
   onModeChange(mode: Mode): void;
   onExtract(paths: string[] | null): void;
   onSaveExtractedToFolder(): void;
@@ -65,6 +66,14 @@ export function createUI(app: HTMLElement, handlers: UIHandlers): UI {
           <div class="dz-icon" aria-hidden="true">⬆</div>
           <p class="dz-title" id="dz-title">${ACCEPT_HINTS.extract}</p>
           <p class="dz-sub">Files are processed in your browser and never uploaded.</p>
+          <button type="button" class="sample-link" id="sample-btn">
+            <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
+            </svg>
+            Try a sample .zip
+          </button>
         </div>
       </div>
 
@@ -86,6 +95,7 @@ export function createUI(app: HTMLElement, handlers: UIHandlers): UI {
 
   const dropzone = app.querySelector<HTMLElement>('#dropzone')!;
   const fileInput = app.querySelector<HTMLInputElement>('#file-input')!;
+  const sampleBtn = app.querySelector<HTMLButtonElement>('#sample-btn')!;
   const dzTitle = app.querySelector<HTMLElement>('#dz-title')!;
   const result = app.querySelector<HTMLElement>('#result')!;
   const progressWrap = app.querySelector<HTMLElement>('#progress-wrap')!;
@@ -107,6 +117,14 @@ export function createUI(app: HTMLElement, handlers: UIHandlers): UI {
       if (next === mode) return;
       handlers.onModeChange(next);
     });
+  });
+
+  /* ── sample ── */
+  sampleBtn.addEventListener('click', (e) => {
+    // The pill sits inside the dropzone, whose click opens the file picker —
+    // stop the event so we don't also trigger that.
+    e.stopPropagation();
+    handlers.onSample();
   });
 
   /* ── drop zone ── */
@@ -176,6 +194,8 @@ export function createUI(app: HTMLElement, handlers: UIHandlers): UI {
         b.classList.toggle('active', b.dataset.mode === next),
       );
       dzTitle.textContent = ACCEPT_HINTS[next];
+      // The sample is a .zip to open, so only offer it in the extract flow.
+      sampleBtn.hidden = next !== 'extract';
       fileInput.accept = next === 'extract' ? '.zip,application/zip' : '';
       fileInput.multiple = next === 'create';
       result.innerHTML = '';

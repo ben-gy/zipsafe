@@ -305,6 +305,33 @@ a:hover {
   color: var(--text-tertiary);
   margin-top: 5px;
 }
+.sample-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.sample-link:hover,
+.sample-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sample-link .ic {
+  color: var(--accent);
+}
+.sample-link[hidden] {
+  display: none;
+}
 
 /* ── progress ── */
 .progress-wrap {

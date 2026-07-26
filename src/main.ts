@@ -193,6 +193,24 @@ async function shareBuilt(): Promise<void> {
   }
 }
 
+/* ───────── sample ───────── */
+
+async function loadSample(): Promise<void> {
+  try {
+    emit('ui', 'info', 'loading sample archive');
+    const res = await fetch('samples/demo.zip');
+    if (!res.ok) throw new Error(`sample fetch ${res.status}`);
+    const blob = await res.blob();
+    const file = new File([blob], 'demo.zip', { type: 'application/zip' });
+    // The sample demonstrates opening a ZIP — make sure we're in extract mode,
+    // then route it through the exact same path a dropped/chosen file takes.
+    if (state.mode !== 'extract') setMode('extract');
+    onFiles([file]);
+  } catch (err) {
+    fail(friendly(err, 'Could not load the sample archive.'));
+  }
+}
+
 /* ───────── shared ───────── */
 
 function onFiles(files: File[]): void {
@@ -289,6 +307,7 @@ function boot(): void {
 
   ui = createUI(app, {
     onFiles,
+    onSample: () => void loadSample(),
     onModeChange: setMode,
     onExtract: (paths) => void doExtract(paths),
     onSaveExtractedToFolder: () => void saveExtractedToFolder(),
